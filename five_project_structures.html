@@ -1,0 +1,209 @@
+
+<style>
+  .wrap { padding: 16px 0; font-size: 14px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tab { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--color-border-secondary); cursor: pointer; font-size: 13px; color: var(--color-text-secondary); background: var(--color-background-secondary); transition: all .15s; }
+  .tab.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: transparent; font-weight: 500; }
+  .card { background: var(--color-background-secondary); border: 1px solid var(--color-border-tertiary); border-radius: 12px; padding: 20px 22px; }
+  .card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; gap: 12px; }
+  .card-title { font-size: 16px; font-weight: 500; color: var(--color-text-primary); }
+  .badge { font-size: 11px; padding: 3px 10px; border-radius: 10px; white-space: nowrap; font-weight: 500; }
+  .phase { margin-bottom: 14px; }
+  .phase-label { font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: 6px; }
+  .steps { display: flex; flex-direction: column; gap: 5px; }
+  .step { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+  .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--color-border-tertiary); }
+  .tag { font-size: 11px; padding: 3px 9px; border-radius: 6px; background: var(--color-background-primary); border: 1px solid var(--color-border-tertiary); color: var(--color-text-secondary); }
+  .tip { font-size: 12px; color: var(--color-text-secondary); background: var(--color-background-primary); border-left: 3px solid; border-radius: 0 8px 8px 0; padding: 9px 12px; margin-top: 14px; line-height: 1.6; }
+</style>
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div id="content"></div>
+</div>
+<script>
+const projects = [
+  {
+    name: "🏏 IPL",
+    full: "IPL Ball-by-Ball",
+    color: "#E85D24",
+    badgeBg: "#FAECE7",
+    badgeColor: "#993C1D",
+    badgeText: "Cricket · India",
+    dotColor: "#E85D24",
+    phases: [
+      { label: "ETL Pipeline", steps: [
+        "Merge 10+ season CSVs with consistent schema using Pandas",
+        "Parse date fields, standardise player name inconsistencies",
+        "Derive aggregate tables: match_summary, player_stats, team_stats",
+        "Load to SQLite with indexed foreign keys for fast query"
+      ]},
+      { label: "EDA", steps: [
+        "Win probability by powerplay score — heatmap per venue",
+        "Death over economy rates by bowler (2016–2023 trend)",
+        "Batting position vs strike rate scatter with team split",
+        "Season-wise Orange / Purple Cap race animation (Plotly)"
+      ]},
+      { label: "Key Insight to Highlight", steps: [
+        "Which venues favour batters vs bowlers (avg 1st innings score delta)",
+        "Impact of toss decision — does winning toss predict win?"
+      ]}
+    ],
+    tags: ["Pandas", "SQLite", "Seaborn", "Plotly", "Regex cleaning"],
+    tip: "💡 India-specific datasets stand out in Indian job interviews. IPL is your strongest opener."
+  },
+  {
+    name: "⚽ FIFA",
+    full: "FIFA Players (Multi-year)",
+    color: "#185FA5",
+    badgeBg: "#E6F1FB",
+    badgeColor: "#0C447C",
+    badgeText: "Football · Global",
+    dotColor: "#185FA5",
+    phases: [
+      { label: "ETL Pipeline", steps: [
+        "Join FIFA 18–23 editions on player ID with SCD Type 2 pattern",
+        "Normalise wage/value fields (€K → numeric), handle currency suffixes",
+        "Flatten nested position column into binary one-hot features",
+        "Detect & flag outliers in Overall rating using IQR method"
+      ]},
+      { label: "EDA", steps: [
+        "Age–potential curve by position (GK peaks latest, ST peaks early)",
+        "Wage vs Overall Rating correlation — show diminishing returns >85 OVR",
+        "Country-wise talent distribution — choropleth map",
+        "Club squad depth analysis: average bench strength by league"
+      ]},
+      { label: "Key Insight to Highlight", steps: [
+        "Are expensive players statistically worth it? ROI = performance per €M wage",
+        "Which leagues develop young talent most effectively?"
+      ]}
+    ],
+    tags: ["Pandas", "SCD Type 2", "Folium", "Matplotlib", "One-hot encoding"],
+    tip: "💡 The multi-year join using SCD patterns is a strong ETL talking point in interviews."
+  },
+  {
+    name: "🏀 NBA",
+    full: "NBA Advanced Stats",
+    color: "#3B6D11",
+    badgeBg: "#EAF3DE",
+    badgeColor: "#27500A",
+    badgeText: "Basketball · USA",
+    dotColor: "#3B6D11",
+    phases: [
+      { label: "ETL Pipeline", steps: [
+        "Scrape Basketball-Reference using BeautifulSoup across multiple seasons",
+        "Standardise player names (handle accents, nicknames, team transfers)",
+        "Build player_season fact table + dim_team, dim_player dimension tables",
+        "Create derived metrics: True Shooting %, PER, Win Shares"
+      ]},
+      { label: "EDA", steps: [
+        "Salary vs Win Shares — who are the most undervalued players?",
+        "Playoff vs regular season performance delta per player",
+        "Position evolution: how has the PG role changed (3PA trend 2000–2023)?",
+        "Clutch performance: Points per possession in last 5 mins, close games"
+      ]},
+      { label: "Key Insight to Highlight", steps: [
+        "Build a simple 'bang for buck' ranking: wins contributed per $1M salary",
+        "Predict All-Star selection using logistic regression on box score stats"
+      ]}
+    ],
+    tags: ["BeautifulSoup", "Star schema", "Scikit-learn", "Seaborn", "SQL"],
+    tip: "💡 The web scraping + star schema ETL is rare in analyst portfolios — it signals data engineering awareness."
+  },
+  {
+    name: "🎬 IMDb/TMDb",
+    full: "Movies — IMDb + TMDb",
+    color: "#854F0B",
+    badgeBg: "#FAEEDA",
+    badgeColor: "#633806",
+    badgeText: "Entertainment · Global",
+    dotColor: "#BA7517",
+    phases: [
+      { label: "ETL Pipeline", steps: [
+        "Parse JSON columns (cast, crew, genres) using json_normalize",
+        "Normalise budget/revenue to 2023 USD using CPI inflation data",
+        "Deduplicate entries (IMDb + TMDb overlap ~15% of records)",
+        "Build bridge table for movie ↔ genre many-to-many relationship"
+      ]},
+      { label: "EDA", steps: [
+        "Genre ROI over decades — which genre has best budget-to-revenue return?",
+        "Director impact: top 20 directors by adjusted gross & avg Metacritic",
+        "Runtime vs rating correlation — does length predict quality?",
+        "Franchise vs standalone film revenue distribution (box plot)"
+      ]},
+      { label: "Key Insight to Highlight", steps: [
+        "What budget range maximises ROI? (Not always big budget)",
+        "Has diversity in lead casting correlated with box office post-2015?"
+      ]}
+    ],
+    tags: ["json_normalize", "CPI adjustment", "Pandas", "Seaborn", "Many-to-many bridge"],
+    tip: "💡 JSON parsing + inflation normalisation are two ETL skills rarely shown by junior analysts."
+  },
+  {
+    name: "🎵 Spotify",
+    full: "Spotify 600K Tracks",
+    color: "#533AB7",
+    badgeBg: "#EEEDFE",
+    badgeColor: "#3C3489",
+    badgeText: "Music · Global",
+    dotColor: "#7F77DD",
+    phases: [
+      { label: "ETL Pipeline", steps: [
+        "Deduplicate 600K tracks by ISRC / title+artist fingerprint",
+        "Enrich subset via Spotify Web API (tempo, key, mode, loudness)",
+        "Bin popularity score into tiers: niche / mid / viral / mainstream",
+        "Feature engineer: energy×danceability composite score"
+      ]},
+      { label: "EDA", steps: [
+        "Genre audio fingerprint radar chart (energy, valence, acousticness)",
+        "What makes a song go viral? Feature importance via Random Forest",
+        "Decade-wise audio trend — music getting louder/faster over time?",
+        "Mood clustering: group tracks into 4 moods using KMeans on audio features"
+      ]},
+      { label: "Key Insight to Highlight", steps: [
+        "Predict popularity tier using 10 audio features — show confusion matrix",
+        "Most 'surprising' genre: highest variance in valence (happy/sad split)"
+      ]}
+    ],
+    tags: ["Spotify API", "KMeans", "Random Forest", "Radar charts", "Feature engineering"],
+    tip: "💡 Combining API enrichment with ML clustering makes this the most 'data science adjacent' project in the set."
+  }
+];
+
+const tabs = document.getElementById('tabs');
+const content = document.getElementById('content');
+let active = 0;
+
+function render(i) {
+  active = i;
+  tabs.querySelectorAll('.tab').forEach((t,j) => t.classList.toggle('active', j===i));
+  const p = projects[i];
+  content.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">${p.full}</div>
+        <span class="badge" style="background:${p.badgeBg};color:${p.badgeColor}">${p.badgeText}</span>
+      </div>
+      ${p.phases.map(ph => `
+        <div class="phase">
+          <div class="phase-label">${ph.label}</div>
+          <div class="steps">
+            ${ph.steps.map(s => `<div class="step"><span class="dot" style="background:${p.dotColor}"></span><span>${s}</span></div>`).join('')}
+          </div>
+        </div>
+      `).join('')}
+      <div class="meta">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <div class="tip" style="border-color:${p.dotColor}">${p.tip}</div>
+    </div>`;
+}
+
+projects.forEach((p,i) => {
+  const t = document.createElement('button');
+  t.className = 'tab' + (i===0?' active':'');
+  t.textContent = p.name;
+  t.onclick = () => render(i);
+  tabs.appendChild(t);
+});
+
+render(0);
+</script>
